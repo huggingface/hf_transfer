@@ -18,6 +18,13 @@ jobs:
     permissions:
       contents: read
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        toolchain:
+          # see rust-version in Cargo.toml
+          - '1.71.1'
+          # latest
+          - 'stable'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -34,6 +41,7 @@ jobs:
         with:
           command: develop
           sccache: 'true'
+          rust-toolchain: ${{ matrix.toolchain }}
       - name: Install huggingface_hub dependencies
         run: |
           source .venv/bin/activate
