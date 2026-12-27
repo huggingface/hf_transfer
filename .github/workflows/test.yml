@@ -34,6 +34,8 @@ jobs:
         with:
           command: develop
           sccache: 'true'
+      - name: Test download ranges and progress
+        run: .venv/bin/python -m unittest discover -s tests -v
       - name: Install huggingface_hub dependencies
         run: |
           source .venv/bin/activate

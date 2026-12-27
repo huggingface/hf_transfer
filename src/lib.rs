@@ -237,7 +237,9 @@ async fn download_async(
         let client = client.clone();
         let headers = headers.clone();
 
-        let stop = std::cmp::min(start + chunk_size - 1, length);
+        let chunk_len = chunk_size.min(length - start);
+        // HTTP byte ranges include both endpoints.
+        let stop = start + chunk_len - 1;
         let semaphore = semaphore.clone();
         let parallel_failures_semaphore = parallel_failures_semaphore.clone();
         handles.push(tokio::spawn(async move {
@@ -269,7 +271,9 @@ async fn download_async(
                 }
             }
             drop(permit);
-            chunk.map_err(|e| PyException::new_err(format!("Downloading error {e}"))).and(Ok(stop - start))
+            chunk
+                .map_err(|e| PyException::new_err(format!("Downloading error {e}")))
+                .map(|()| chunk_len)
         }));
     }
 
